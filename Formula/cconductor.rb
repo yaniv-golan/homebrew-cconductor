@@ -8,7 +8,7 @@ class Cconductor < Formula
   desc "AI Research, Orchestrated - Multi-agent research system powered by Claude"
   homepage "https://github.com/yaniv-golan/cconductor"
   url "https://github.com/yaniv-golan/cconductor/archive/v0.3.3.tar.gz"
-  sha256 "40071ee8114fb549f494210a1055d67c452f78b38290dc526d1f895e74ac5535" # Will be filled during release
+  sha256 "" # Will be filled during release
   license "MIT"
   
   head "https://github.com/yaniv-golan/cconductor.git", branch: "main"
@@ -28,8 +28,14 @@ class Cconductor < Formula
     prefix.install "src"
     prefix.install "config"
     prefix.install "knowledge-base"
-    prefix.install "library"
     prefix.install "docs"
+    
+    # Install library directory if it exists, otherwise create it
+    if File.directory?("library")
+      prefix.install "library"
+    else
+      (prefix/"library").mkpath
+    end
     
     # Install supporting files
     prefix.install "VERSION"
