@@ -21,10 +21,8 @@ class Cconductor < Formula
   depends_on "node" => :recommended # For Claude Code CLI
 
   def install
-    # Install main executable
-    bin.install "cconductor"
-    
-    # Install source files
+    # Install all files to prefix
+    prefix.install "cconductor"
     prefix.install "src"
     prefix.install "config"
     prefix.install "knowledge-base"
@@ -43,12 +41,20 @@ class Cconductor < Formula
     prefix.install "README.md"
     
     # Make all shell scripts executable
-    system "chmod", "+x", "#{bin}/cconductor"
+    system "chmod", "+x", "#{prefix}/cconductor"
     system "find", "#{prefix}", "-name", "*.sh", "-type", "f", "-exec", "chmod", "+x", "{}", "+"
     
     # Create library subdirectories if they don't exist
     (prefix/"library/sources").mkpath
     (prefix/"library/digests").mkpath
+    
+    # Create a wrapper script in bin that sets CCONDUCTOR_ROOT
+    (bin/"cconductor").write <<~EOS
+      #!/bin/bash
+      export CCONDUCTOR_ROOT="#{prefix}"
+      exec "#{prefix}/cconductor" "$@"
+    EOS
+    system "chmod", "+x", "#{bin}/cconductor"
   end
 
   def caveats
